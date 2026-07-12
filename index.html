@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gifred & Belcie — With Love, Since July 11</title>
+
+<!--
+  ================================================================
+  HOW TO ADD YOUR PHOTOS
+  ================================================================
+  Create a folder called "images" next to this file, then drop in:
+
+    images/hero.jpg         -> the main couple photo
+    images/gallery-1.jpg     through images/gallery-6.jpg -> six moments
+
+  Until a file exists, a soft placeholder shows in its place.
+  ================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ivory:      #FBF5F1;
+    --blush:      #F3DCDA;
+    --rose:       #C98A93;
+    --wine:       #7A2E3B;
+    --champagne:  #CBA36B;
+    --ink:        #4A332F;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+
+  img{ max-width:100%; display:block; }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; }
+    .petal{ display:none; }
+  }
+
+  /* ---------- floating petals (signature element) ---------- */
+  .petal-field{
+    position:absolute; inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:5;
+  }
+  .petal{
+    position:absolute;
+    top:-8%;
+    width:16px; height:16px;
+    opacity:0.75;
+    animation:drift linear infinite;
+  }
+  .petal svg{ width:100%; height:100%; }
+  @keyframes drift{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); }
+    100%{ transform:translateY(112vh) translateX(var(--drift-x, 40px)) rotate(280deg); }
+  }
+
+  /* ---------- floral flourish divider ---------- */
+  .flourish{
+    display:flex; align-items:center; justify-content:center; gap:1.1rem;
+    padding:2.6rem 6vw;
+    color:var(--rose);
+  }
+  .flourish::before, .flourish::after{
+    content:'';
+    height:1px; width:min(140px, 20vw);
+    background:linear-gradient(90deg, transparent, currentColor);
+  }
+  .flourish::after{ background:linear-gradient(90deg, currentColor, transparent); }
+  .flourish svg{ width:22px; height:22px; flex-shrink:0; }
+
+  /* ---------- photo slot with placeholder ---------- */
+  .photo{
+    position:relative;
+    background:linear-gradient(155deg, var(--blush), var(--rose) 150%);
+    overflow:hidden;
+  }
+  .photo img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    z-index:2;
+  }
+  .photo-placeholder{
+    position:absolute; inset:0;
+    z-index:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px;
+    color:var(--wine);
+    text-align:center;
+    padding:1rem;
+  }
+  .photo-placeholder svg{ width:30px; height:30px; opacity:0.55; }
+  .photo-placeholder span{ font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1rem; }
+  .photo-placeholder small{ font-size:0.65rem; opacity:0.6; letter-spacing:0.06em; text-transform:uppercase; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .hero .photo{ position:absolute; inset:0; }
+  .hero-scrim{
+    position:absolute; inset:0; z-index:3;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(122,46,59,0.15) 0%, rgba(74,51,47,0.55) 70%, rgba(74,51,47,0.82) 100%);
+  }
+
+  .hero-heart{
+    position:absolute; top:9%; left:50%; transform:translateX(-50%);
+    z-index:4;
+    width:min(52vw, 200px);
+    opacity:0.9;
+  }
+
+  .hero-content{
+    position:relative; z-index:6;
+    text-align:center;
+    color:var(--ivory);
+    padding:0 6vw;
+  }
+
+  .hero-eyebrow{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1rem, 2vw, 1.25rem);
+    letter-spacing:0.06em;
+    color:var(--blush);
+    opacity:0;
+    animation:fadeUp 1s ease 0.2s forwards;
+    margin-bottom:0.4rem;
+  }
+
+  .hero-names{
+    font-family:'Parisienne', cursive;
+    font-weight:400;
+    font-size:clamp(3.2rem, 10vw, 6.6rem);
+    line-height:1.15;
+  }
+  .hero-names span{ display:inline-block; opacity:0; animation:fadeUp 1.1s ease forwards; }
+  .hero-names .name-1{ animation-delay:0.45s; }
+  .hero-names .amp{
+    display:block;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:0.36em;
+    color:var(--champagne);
+    margin:0.15em 0;
+    animation-delay:0.75s;
+  }
+  .hero-names .name-2{ animation-delay:1.05s; }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .hero-date{
+    margin-top:1.8rem;
+    font-family:'Jost', sans-serif;
+    font-weight:400;
+    font-size:clamp(0.72rem, 1.3vw, 0.88rem);
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--blush);
+    opacity:0;
+    animation:fadeUp 1s ease 1.5s forwards;
+  }
+  .hero-date::before{
+    content:'';
+    display:block;
+    width:1px; height:34px;
+    background:var(--champagne);
+    margin:0 auto 1rem;
+  }
+
+  /* ---------- section shells ---------- */
+  section{ padding:min(13vh, 6rem) 6vw; }
+  .center{ max-width:680px; margin:0 auto; text-align:center; }
+
+  .eyebrow{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    color:var(--rose);
+    margin-bottom:1rem;
+  }
+
+  /* ---------- verse ---------- */
+  .verse-section{ background:var(--ivory); }
+  .verse{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.4rem, 3.2vw, 2.05rem);
+    color:var(--wine);
+  }
+  .verse-ref{
+    margin-top:1.1rem;
+    font-family:'Jost', sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--ink);
+    opacity:0.55;
+  }
+
+  /* ---------- tribute letter ---------- */
+  .tribute-section{
+    background:linear-gradient(180deg, var(--blush), #EFCFCB 100%);
+  }
+  .tribute-card{
+    max-width:640px;
+    margin:0 auto;
+    background:var(--ivory);
+    border-radius:6px 60px 6px 60px;
+    padding:clamp(2.2rem, 5vw, 3.8rem);
+    position:relative;
+    box-shadow:0 30px 70px -24px rgba(122,46,59,0.35);
+  }
+  .tribute-card::before{
+    content:'';
+    position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    width:32px; height:32px;
+    background:var(--ivory);
+    border-radius:50%;
+    display:flex;
+  }
+  .tribute-seal{
+    position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    width:44px; height:44px;
+    background:var(--wine);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px -4px rgba(122,46,59,0.5);
+  }
+  .tribute-seal svg{ width:20px; height:20px; }
+
+  .tribute-heading{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.5rem, 3vw, 1.9rem);
+    color:var(--wine);
+    margin:0.6rem 0 1.5rem;
+    text-align:center;
+  }
+  .tribute-body p{
+    font-size:1rem;
+    margin-bottom:1.05rem;
+    color:var(--ink);
+  }
+  .tribute-body p:last-of-type{ margin-bottom:0; }
+  .tribute-signature{
+    margin-top:2rem;
+    text-align:right;
+    font-family:'Parisienne', cursive;
+    font-size:1.7rem;
+    color:var(--wine);
+  }
+  .tribute-signature small{
+    display:block;
+    font-family:'Jost', sans-serif;
+    font-style:normal;
+    font-size:0.66rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink);
+    opacity:0.55;
+    margin-top:0.3rem;
+  }
+
+  /* ---------- gallery ---------- */
+  .gallery-section{ background:var(--ivory); }
+  .gallery-heading{ margin-bottom:3rem; }
+  .gallery-heading h2{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.9rem, 4vw, 2.7rem);
+    color:var(--wine);
+  }
+
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.6rem 1.3rem;
+    max-width:920px;
+    margin:0 auto;
+  }
+  .gallery-grid .photo{
+    aspect-ratio:4/5;
+    border-radius:6px 46px 6px 46px;
+  }
+  .gallery-grid .photo:nth-child(2n){
+    border-radius:46px 6px 46px 6px;
+    margin-top:2rem;
+  }
+
+  @media (max-width:640px){
+    .gallery-grid{ grid-template-columns:repeat(2,1fr); }
+    .gallery-grid .photo:nth-child(2n){ margin-top:1.4rem; }
+  }
+
+  /* ---------- closing ---------- */
+  .closing-section{
+    background:var(--wine);
+    color:var(--ivory);
+    text-align:center;
+  }
+  .closing-mark{
+    width:40px; height:40px;
+    margin:0 auto 1.5rem;
+    opacity:0.9;
+  }
+  .closing-section h2{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.8rem, 4vw, 2.7rem);
+    margin-bottom:1rem;
+  }
+  .closing-section p{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:clamp(1.1rem, 2.2vw, 1.4rem);
+    color:var(--champagne);
+    max-width:520px;
+    margin:0 auto;
+  }
+
+  footer{
+    background:var(--ink);
+    color:var(--blush);
+    text-align:center;
+    padding:2.2rem 6vw;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    opacity:0.75;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="photo">
+      <!-- REPLACE: main couple photo -->
+      <img src="images/hero.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5.5-5.5L3 19"/></svg>
+        <span>Hero Photo</span>
+        <small>images/hero.jpg</small>
+      </div>
+    </div>
+    <div class="hero-scrim"></div>
+
+    <div class="petal-field" id="petalField"></div>
+
+    <svg class="hero-heart" viewBox="0 0 200 100" fill="none" stroke="#CBA36B" stroke-width="1.1">
+      <path d="M50 30c0-11-9-20-20-20S10 19 10 30c0 20 40 45 40 45s40-25 40-45c0-11-9-20-20-20S50 19 50 30z"/>
+      <path d="M150 30c0-11-9-20-20-20s-20 9-20 20c0 20 40 45 40 45s40-25 40-45c0-11-9-20-20-20s-20 9-20 20z"/>
+    </svg>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Two lives, joined by grace</p>
+      <h1 class="hero-names">
+        <span class="name-1">Gifred Soumboud</span>
+        <span class="amp">&amp;</span>
+        <span class="name-2">Belcie Diakoundila</span>
+      </h1>
+      <p class="hero-date">Saturday, the 11th of July 2026 · 11:00 AM</p>
+    </div>
+  </header>
+
+  <!-- ================= VERSE ================= -->
+  <section class="verse-section">
+    <div class="center reveal">
+      <p class="eyebrow">A Word for This Day</p>
+      <p class="verse">"Two are better than one... a cord of three strands is not quickly broken."</p>
+      <p class="verse-ref">Ecclesiastes 4:9,12</p>
+    </div>
+  </section>
+
+  <div class="flourish reveal">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.8-9.7-9.4C.6 8 2 4.5 5.6 3.7c2-.4 3.9.4 5 2 .5.7.9 1 1.4 1.7.5-.7.9-1 1.4-1.7 1.1-1.6 3-2.4 5-2 3.6.8 5 4.3 3.3 7.9C19.5 16.2 12 21 12 21z"/></svg>
+  </div>
+
+  <!-- ================= TRIBUTE ================= -->
+  <section class="tribute-section">
+    <div class="reveal">
+      <div class="tribute-card">
+        <div class="tribute-seal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F3DCDA" stroke-width="1.4"><path d="M12 21s-7.5-4.8-9.7-9.4C.6 8 2 4.5 5.6 3.7c2-.4 3.9.4 5 2 .5.7.9 1 1.4 1.7.5-.7.9-1 1.4-1.7 1.1-1.6 3-2.4 5-2 3.6.8 5 4.3 3.3 7.9C19.5 16.2 12 21 12 21z"/></svg>
+        </div>
+        <p class="tribute-heading">To Gifred &amp; Belcie</p>
+        <div class="tribute-body">
+          <p>I thank God for the day our paths crossed in Ghana. Gifred, you didn't just teach me how to write code — you showed me how to build with patience, discipline, and purpose, and I carry that with me in everything I do today.</p>
+          <p>Belcie, you were a mother, a counselor, and a big sister all at once. Your comfort held me up more times than you know, and your wisdom shaped the man I am becoming. I don't think I ever told you how much that meant.</p>
+          <p>Now, watching the Lord Jesus Christ join your two lives into one, my heart is full. Every good thing you both poured into me, I pray He pours back into your marriage — a hundredfold, and then some.</p>
+          <p>May the Lord bless your home, your love, your seasons ahead — the easy ones and the hard ones. Thank you for being the hands and heart of God to me when I needed it most. I am so, so happy for you both.</p>
+        </div>
+        <p class="tribute-signature">With all my love and gratitude,<small>Mareck EZIN</small></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="flourish reveal">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.8-9.7-9.4C.6 8 2 4.5 5.6 3.7c2-.4 3.9.4 5 2 .5.7.9 1 1.4 1.7.5-.7.9-1 1.4-1.7 1.1-1.6 3-2.4 5-2 3.6.8 5 4.3 3.3 7.9C19.5 16.2 12 21 12 21z"/></svg>
+  </div>
+
+  <!-- ================= GALLERY ================= -->
+  <section class="gallery-section">
+    <div class="center gallery-heading reveal">
+      <p class="eyebrow">Moments</p>
+      <h2>A Life Already Full of Love</h2>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="photo">
+        <img src="images/gallery-1.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+        <div class="photo-placeholder"><span>Photo 1</span><small>images/gallery-1.jpg</small></div>
+      </div>
+      <div class="photo">
+        <img src="images/gallery-2.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+        <div class="photo-placeholder"><span>Photo 2</span><small>images/gallery-2.jpg</small></div>
+      </div>
+      <div class="photo">
+        <img src="images/gallery-3.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+        <div class="photo-placeholder"><span>Photo 3</span><small>images/gallery-3.jpg</small></div>
+      </div>
+      <div class="photo">
+        <img src="images/gallery-4.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+        <div class="photo-placeholder"><span>Photo 4</span><small>images/gallery-4.jpg</small></div>
+      </div>
+      <div class="photo">
+        <img src="images/gallery-5.jpg" alt="Gifred and Belcie" onerror="this.style.display='none'">
+        <div class="photo-placeholder"><span>Photo 5</span><small>images/gallery-5.jpg</small></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= CLOSING ================= -->
+  <section class="closing-section reveal">
+    <svg class="closing-mark" viewBox="0 0 24 24" fill="none" stroke="#CBA36B" stroke-width="1.2">
+      <path d="M12 21s-7.5-4.8-9.7-9.4C.6 8 2 4.5 5.6 3.7c2-.4 3.9.4 5 2 .5.7.9 1 1.4 1.7.5-.7.9-1 1.4-1.7 1.1-1.6 3-2.4 5-2 3.6.8 5 4.3 3.3 7.9C19.5 16.2 12 21 12 21z"/>
+    </svg>
+    <h2>Congratulations, Family</h2>
+    <p>Glory to God for this new beginning — happy, whole, and covered in His grace.</p>
+  </section>
+
+  <footer>Made with love by Mareck EZIN — Cotonou, Bénin</footer>
+
+  <script>
+    // scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting){
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+
+    // gentle floating petals in the hero
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced){
+      const field = document.getElementById('petalField');
+      const petalPath = 'M8 0C8 0 14 5 14 10C14 13 11 16 8 16C5 16 2 13 2 10C2 5 8 0 8 0Z';
+      const colors = ['#C98A93', '#CBA36B', '#F3DCDA'];
+      for (let i = 0; i < 16; i++){
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.setProperty('--drift-x', (Math.random() * 80 - 40) + 'px');
+        p.style.animationDuration = (10 + Math.random() * 10) + 's';
+        p.style.animationDelay = (Math.random() * 12) + 's';
+        p.style.opacity = 0.5 + Math.random() * 0.4;
+        p.style.width = p.style.height = (10 + Math.random() * 8) + 'px';
+        p.innerHTML = `<svg viewBox="0 0 16 16"><path d="${petalPath}" fill="${colors[i % colors.length]}"/></svg>`;
+        field.appendChild(p);
+      }
+    }
+  </script>
+</body>
+</html>
