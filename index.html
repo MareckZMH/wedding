@@ -320,6 +320,16 @@
   .gallery-grid .photo{
     aspect-ratio:4/5;
     border-radius:6px 46px 6px 46px;
+    transition:transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.45s ease;
+    cursor:pointer;
+  }
+  .gallery-grid .photo:hover{
+    transform:scale(1.06);
+    box-shadow:0 12px 40px -8px rgba(122,46,59,0.4);
+    z-index:2;
+  }
+  .gallery-grid .photo:hover img{
+    filter:brightness(1.05) saturate(1.1);
   }
   .gallery-grid .photo:nth-child(2n){
     border-radius:46px 6px 46px 6px;
@@ -466,6 +476,67 @@
     transition:opacity 0.3s;
   }
   footer:hover{ opacity:1; }
+  .footer-hint{
+    display:inline-block;
+    margin-top:0.6rem;
+    padding:0.35rem 1.1rem;
+    border:1px dashed var(--champagne);
+    border-radius:20px;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:0.82rem;
+    color:var(--champagne);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:0.5; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.04); }
+  }
+
+  /* ---------- tribute card float ---------- */
+  .tribute-card{
+    transition:transform 0.5s ease, box-shadow 0.5s ease;
+  }
+  .tribute-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 36px 80px -20px rgba(122,46,59,0.45);
+  }
+
+  /* ---------- hero names shimmer ---------- */
+  .hero-names .name-1, .hero-names .name-2{
+    position:relative;
+  }
+  .hero-names .name-1::after, .hero-names .name-2::after{
+    content:'';
+    position:absolute; left:-4%; bottom:4%;
+    width:108%; height:30%;
+    background:linear-gradient(90deg, transparent 0%, rgba(203,163,107,0.25) 50%, transparent 100%);
+    transform:translateX(-120%);
+    animation:shimmer 4s ease-in-out 2s infinite;
+    pointer-events:none;
+  }
+  @keyframes shimmer{
+    0%,100%{ transform:translateX(-120%); }
+    50%{ transform:translateX(120%); }
+  }
+
+  /* ---------- scroll progress bar ---------- */
+  .scroll-progress{
+    position:fixed; top:0; left:0;
+    height:3px;
+    width:0%;
+    background:linear-gradient(90deg, var(--rose), var(--champagne));
+    z-index:9998;
+    transition:width 0.1s linear;
+  }
+
+  /* ---------- verse glow on scroll ---------- */
+  .verse{
+    transition:text-shadow 0.6s ease;
+  }
+  .verse-section:hover .verse{
+    text-shadow:0 0 30px rgba(122,46,59,0.15);
+  }
 </style>
 </head>
 <body>
@@ -596,7 +667,9 @@
 
   <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
 
-  <footer id="footer">Made with love by Mareck EZIN — Cotonou, Bénin<br><span style="font-size:0.6rem; opacity:0.5; margin-top:0.4rem; display:inline-block;">...double click me if you're curious</span></footer>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <footer id="footer">Made with love by Mareck EZIN — Cotonou, Bénin<br><span class="footer-hint">✨ Double-click me — there's a surprise ✨</span></footer>
 
   <script>
     // scroll reveal
@@ -745,6 +818,14 @@
     });
     eggOverlay.addEventListener('click', (e) => {
       if (e.target === eggOverlay) eggOverlay.classList.remove('is-open');
+    });
+
+    // ---------- scroll progress bar ----------
+    window.addEventListener('scroll', () => {
+      const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const progress = (scrollTop / scrollHeight) * 100;
+      document.getElementById('scrollProgress').style.width = progress + '%';
     });
   </script>
 </body>
