@@ -358,6 +358,102 @@
     margin:0 auto;
   }
 
+  /* ---------- play button ---------- */
+  .play-btn{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    margin-top:2.2rem;
+    padding:0.7rem 2rem;
+    background:transparent;
+    border:1px solid var(--champagne);
+    border-radius:40px;
+    color:var(--champagne);
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:1.1rem;
+    cursor:pointer;
+    transition:background 0.3s, color 0.3s, transform 0.2s;
+  }
+  .play-btn:hover{ background:var(--champagne); color:var(--wine); transform:scale(1.05); }
+  .play-btn svg{ width:16px; height:16px; }
+
+  .hidden-message{
+    max-height:0;
+    overflow:hidden;
+    opacity:0;
+    transition:max-height 0.8s ease, opacity 0.8s ease, margin 0.8s ease;
+    font-family:'Parisienne', cursive;
+    font-size:clamp(1.4rem, 3vw, 2rem);
+    color:var(--ivory);
+    margin-top:0;
+  }
+  .hidden-message.is-revealed{
+    max-height:200px;
+    opacity:1;
+    margin-top:1.8rem;
+  }
+
+  /* ---------- confetti canvas ---------- */
+  .confetti-canvas{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* ---------- easter egg popup ---------- */
+  .easter-egg-overlay{
+    position:fixed; inset:0;
+    background:rgba(74,51,47,0.85);
+    z-index:10000;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.5s ease;
+    backdrop-filter:blur(4px);
+  }
+  .easter-egg-overlay.is-open{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .easter-egg-card{
+    background:var(--ivory);
+    border-radius:6px 60px 6px 60px;
+    padding:clamp(2rem, 5vw, 3.5rem);
+    max-width:480px;
+    width:90%;
+    text-align:center;
+    position:relative;
+    transform:scale(0.8) translateY(30px);
+    transition:transform 0.5s ease;
+    box-shadow:0 30px 70px -24px rgba(122,46,59,0.5);
+  }
+  .easter-egg-overlay.is-open .easter-egg-card{
+    transform:scale(1) translateY(0);
+  }
+  .easter-egg-card h3{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.3rem, 3vw, 1.7rem);
+    color:var(--wine);
+    margin-bottom:1rem;
+  }
+  .easter-egg-card p{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    color:var(--ink);
+    line-height:1.7;
+    margin-bottom:1rem;
+  }
+  .easter-egg-card .close-egg{
+    position:absolute; top:1rem; right:1.4rem;
+    background:none; border:none;
+    font-size:1.4rem; color:var(--rose);
+    cursor:pointer;
+    line-height:1;
+  }
+
   footer{
     background:var(--ink);
     color:var(--blush);
@@ -366,7 +462,10 @@
     font-size:0.72rem;
     letter-spacing:0.08em;
     opacity:0.75;
+    cursor:pointer;
+    transition:opacity 0.3s;
   }
+  footer:hover{ opacity:1; }
 </style>
 </head>
 <body>
@@ -477,9 +576,27 @@
     </svg>
     <h2>Congratulations, Family</h2>
     <p>Glory to God for this new beginning — happy, whole, and covered in His grace.</p>
+    <button class="play-btn" id="playBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      One more thing...
+    </button>
+    <div class="hidden-message" id="hiddenMsg">We love you both — today, tomorrow, and always. ❤️</div>
   </section>
 
-  <footer>Made with love by Mareck EZIN — Cotonou, Bénin</footer>
+  <!-- ================= EASTER EGG OVERLAY ================= -->
+  <div class="easter-egg-overlay" id="eggOverlay">
+    <div class="easter-egg-card">
+      <button class="close-egg" id="closeEgg">&times;</button>
+      <h3>You Found It! 🥚</h3>
+      <p>Sir Gifred & Ma'am Belcie — you scrolled all the way to the bottom. That's love right there.</p>
+      <p>Just like you two, this page has layers. And every single one of them was made with love.</p>
+      <p style="font-family:'Parisienne',cursive; font-size:1.5rem; color:var(--wine); margin-top:1rem;">Forever & always, Mareck 💛</p>
+    </div>
+  </div>
+
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+  <footer id="footer">Made with love by Mareck EZIN — Cotonou, Bénin</footer>
 
   <script>
     // scroll reveal
@@ -513,6 +630,122 @@
         field.appendChild(p);
       }
     }
+
+    // ---------- confetti engine ----------
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count){
+      const confettiColors = ['#C98A93','#CBA36B','#F3DCDA','#7A2E3B','#FBF5F1','#e8a0b4'];
+      const shapes = ['circle','rect','heart'];
+      for (let i = 0; i < count; i++){
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 60,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 6,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: 1.5 + Math.random() * 3,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 8,
+          opacity: 0.8 + Math.random() * 0.2
+        });
+      }
+      if (!confettiRunning){
+        confettiRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function drawHeart(cx, cy, size, color, rotation, opacity){
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation * Math.PI / 180);
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.3);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.5, -s, s, -s * 0.4, 0, s * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateConfetti(){
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.vy += 0.04;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        if (p.y > canvas.height + 20) { p.opacity = 0; }
+        if (p.opacity <= 0) return;
+        ctx.globalAlpha = p.opacity;
+        if (p.shape === 'heart'){
+          drawHeart(p.x, p.y, p.w, p.color, p.rotation, p.opacity);
+        } else if (p.shape === 'circle'){
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.w / 2, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      });
+      confettiPieces = confettiPieces.filter(p => p.opacity > 0);
+      if (confettiPieces.length > 0){
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // ---------- play button ----------
+    const playBtn = document.getElementById('playBtn');
+    const hiddenMsg = document.getElementById('hiddenMsg');
+    playBtn.addEventListener('click', () => {
+      launchConfetti(120);
+      hiddenMsg.classList.add('is-revealed');
+      playBtn.style.display = 'none';
+    });
+
+    // ---------- footer easter egg ----------
+    let eggClicks = 0;
+    const eggOverlay = document.getElementById('eggOverlay');
+    const closeEgg = document.getElementById('closeEgg');
+    document.getElementById('footer').addEventListener('click', (e) => {
+      e.stopPropagation();
+      eggClicks++;
+      if (eggClicks >= 2){
+        eggOverlay.classList.add('is-open');
+        launchConfetti(60);
+        eggClicks = 0;
+      }
+    });
+    closeEgg.addEventListener('click', () => {
+      eggOverlay.classList.remove('is-open');
+    });
+    eggOverlay.addEventListener('click', (e) => {
+      if (e.target === eggOverlay) eggOverlay.classList.remove('is-open');
+    });
   </script>
 </body>
 </html>
