@@ -1,0 +1,4 @@
+﻿logs/
+terminal-*.json
+terminal-*.log
+*.pid

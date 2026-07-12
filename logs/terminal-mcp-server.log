@@ -1,6 +1,0 @@
-[2026-07-12T08:31:38.605Z] Loaded security config with 2 allowed paths
-[2026-07-12T08:31:38.608Z] Security module initialized
-[2026-07-12T08:31:38.608Z] Starting MCP Terminal server...
-[2026-07-12T08:31:38.608Z] Current working directory: D:\wedding
-[2026-07-12T08:31:38.609Z] Process arguments: ["C:\\nvm4w\\nodejs\\node.exe","C:\\Users\\CRISTAL\\AppData\\Roaming\\npm\\node_modules\\terminal-mcp-server\\bin\\terminal-mcp-server.js"]
-[2026-07-12T08:31:42.551Z] Received request: {"method":"tools/list"}
